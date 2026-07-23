@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kalender acara 2026 yang dapat diakses secara publik.">
+  <meta name="theme-color" content="#0b3048">
+  <title>Calendar of Event 2026</title>
+  <link rel="icon" href="assets/logo-adaro.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke isi utama</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">Agenda Publik</p>
+        <h1>Calendar of Event <span id="headerYear">2026</span></h1>
+        <p class="header-copy">Jadwal kegiatan, rapat, kunjungan, dan agenda organisasi dalam satu tampilan.</p>
+      </div>
+      <img class="brand-logo" src="assets/logo-adaro.jpg" alt="Logo Adaro">
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-layout">
+    <section class="summary-grid" aria-label="Ringkasan agenda">
+      <article class="summary-card">
+        <span class="summary-label">Total agenda</span>
+        <strong id="totalEvents">0</strong>
+        <small id="totalEventsNote">pada tahun terpilih</small>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Agenda mendatang</span>
+        <strong id="upcomingEvents">0</strong>
+        <small>dari hari ini</small>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Bulan aktif</span>
+        <strong id="activeMonthName">-</strong>
+        <small id="activeMonthCount">0 agenda</small>
+      </article>
+    </section>
+
+    <section class="toolbar card" aria-label="Kontrol kalender">
+      <div class="toolbar-group toolbar-navigation">
+        <button id="prevMonth" class="icon-button" type="button" aria-label="Bulan sebelumnya">‹</button>
+        <button id="todayButton" class="button button-secondary" type="button">Hari ini</button>
+        <button id="nextMonth" class="icon-button" type="button" aria-label="Bulan berikutnya">›</button>
+      </div>
+
+      <div class="toolbar-group toolbar-date">
+        <label class="sr-only" for="monthSelect">Pilih bulan</label>
+        <select id="monthSelect" aria-label="Pilih bulan"></select>
+        <label class="sr-only" for="yearSelect">Pilih tahun</label>
+        <select id="yearSelect" aria-label="Pilih tahun"></select>
+      </div>
+
+      <div class="toolbar-group toolbar-actions">
+        <div class="segmented-control" role="group" aria-label="Mode tampilan">
+          <button class="view-button is-active" data-view="month" type="button">Bulanan</button>
+          <button class="view-button" data-view="overview" type="button">Tahunan</button>
+          <button class="view-button" data-view="list" type="button">Daftar</button>
+        </div>
+        <button id="printButton" class="button button-ghost" type="button" aria-label="Cetak kalender">Cetak</button>
+      </div>
+    </section>
+
+    <section class="filter-bar card" aria-label="Pencarian dan filter agenda">
+      <div class="field search-field">
+        <label for="searchInput">Cari agenda</label>
+        <input id="searchInput" type="search" placeholder="Judul, lokasi, penyelenggara..." autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="categoryFilter">Kategori</label>
+        <select id="categoryFilter">
+          <option value="all">Semua kategori</option>
+        </select>
+      </div>
+      <div class="field filter-result">
+        <span>Hasil</span>
+        <strong id="filterResultCount">0 agenda</strong>
+      </div>
+    </section>
+
+    <div id="loadingState" class="state-card card" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      Memuat agenda...
+    </div>
+
+    <div id="errorState" class="state-card card state-error" hidden>
+      <strong>Data agenda belum dapat dimuat.</strong>
+      <span id="errorMessage">Silakan muat ulang halaman.</span>
+      <button id="retryButton" class="button button-secondary" type="button">Coba lagi</button>
+    </div>
+
+    <section id="calendarSection" class="calendar-section" hidden>
+      <div id="monthView" class="calendar-card card">
+        <div class="calendar-heading">
+          <div>
+            <p class="eyebrow">Kalender bulanan</p>
+            <h2 id="monthHeading">Januari 2026</h2>
+          </div>
+          <div class="legend" aria-label="Keterangan kalender">
+            <span><i class="legend-dot legend-today"></i>Hari ini</span>
+            <span><i class="legend-dot legend-event"></i>Ada agenda</span>
+          </div>
+        </div>
+        <div class="weekday-row" aria-hidden="true">
+          <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+        </div>
+        <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="Kalender bulanan"></div>
+      </div>
+
+      <aside class="detail-card card" aria-label="Agenda bulan aktif">
+        <div class="detail-heading">
+          <div>
+            <p class="eyebrow">Detail kejadian</p>
+            <h2 id="detailHeading">Agenda bulan ini</h2>
+          </div>
+          <span id="detailCount" class="count-badge">0</span>
+        </div>
+        <div id="monthEventList" class="event-list"></div>
+      </aside>
+    </section>
+
+    <section id="overviewView" class="card overview-view" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Overview</p>
+          <h2 id="overviewHeading">Kalender Tahun 2026</h2>
+        </div>
+        <p>Klik satu bulan untuk membuka kalender rinci.</p>
+      </div>
+      <div id="overviewGrid" class="overview-grid"></div>
+    </section>
+
+    <section id="listView" class="card list-view" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Daftar agenda</p>
+          <h2 id="listHeading">Agenda Tahun 2026</h2>
+        </div>
+        <p id="listDescription">Diurutkan berdasarkan tanggal terdekat.</p>
+      </div>
+      <div id="allEventList" class="all-event-list"></div>
+    </section>
+
+    <section class="public-note card">
+      <div>
+        <strong>Informasi pembaruan</strong>
+        <p>Agenda dapat berubah. Gunakan detail acara sebagai rujukan terakhir dan hubungi penyelenggara bila diperlukan.</p>
+      </div>
+      <a class="button button-ghost" href="admin.html" rel="nofollow">Panel Admin</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Calendar of Event <span id="footerYear">2026</span></span>
+      <span id="lastUpdated">Terakhir diperbarui: -</span>
+    </div>
+    <img class="footer-accent footer-accent-left" src="assets/accent-left.png" alt="" aria-hidden="true">
+    <img class="footer-accent footer-accent-right" src="assets/accent-right.png" alt="" aria-hidden="true">
+  </footer>
+
+  <dialog id="eventDialog" class="event-dialog">
+    <form method="dialog" class="dialog-shell">
+      <button class="dialog-close" value="close" aria-label="Tutup detail agenda">×</button>
+      <div id="dialogCategory" class="event-category-badge">Agenda</div>
+      <h2 id="dialogTitle">Detail Agenda</h2>
+      <dl class="event-meta-grid">
+        <div><dt>Tanggal</dt><dd id="dialogDate">-</dd></div>
+        <div><dt>Waktu</dt><dd id="dialogTime">-</dd></div>
+        <div><dt>Lokasi</dt><dd id="dialogLocation">-</dd></div>
+        <div><dt>Penyelenggara</dt><dd id="dialogOrganizer">-</dd></div>
+      </dl>
+      <div class="dialog-description">
+        <h3>Keterangan</h3>
+        <p id="dialogDescription">-</p>
+      </div>
+      <div class="dialog-actions">
+        <button id="downloadIcsButton" type="button" class="button button-primary">Tambahkan ke kalender</button>
+        <button id="shareEventButton" type="button" class="button button-secondary">Bagikan</button>
+        <a id="dialogLink" class="button button-ghost" href="#" target="_blank" rel="noopener" hidden>Buka tautan</a>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

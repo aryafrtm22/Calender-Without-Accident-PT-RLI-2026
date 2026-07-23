@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0b3048">
+  <title>Admin - Calendar of Event</title>
+  <link rel="icon" href="assets/logo-adaro.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script src="assets/admin.js" defer></script>
+</head>
+<body class="admin-body">
+  <a class="skip-link" href="#adminMain">Lewati ke isi utama</a>
+  <header class="site-header admin-header">
+    <div class="container header-inner">
+      <div>
+        <p class="eyebrow">Pengelolaan Agenda</p>
+        <h1>Panel Admin Calendar of Event</h1>
+        <p class="header-copy">Tambah, ubah, terbitkan, atau hapus agenda yang tampil di halaman publik.</p>
+      </div>
+      <a href="index.html" class="brand-link" aria-label="Kembali ke kalender publik">
+        <img class="brand-logo" src="assets/logo-adaro.jpg" alt="Logo Adaro">
+      </a>
+    </div>
+  </header>
+
+  <main id="adminMain" class="container admin-main">
+    <section id="loginPanel" class="login-panel card">
+      <div>
+        <p class="eyebrow">Akses terbatas</p>
+        <h2>Masuk sebagai administrator</h2>
+        <p>Gunakan kata sandi yang telah disimpan sebagai environment variable <code>ADMIN_PASSWORD</code> di Netlify.</p>
+      </div>
+      <form id="loginForm" class="login-form">
+        <label for="adminPassword">Kata sandi</label>
+        <div class="password-row">
+          <input id="adminPassword" name="password" type="password" minlength="8" required autocomplete="current-password" placeholder="Masukkan kata sandi admin">
+          <button class="button button-primary" type="submit">Masuk</button>
+        </div>
+        <p id="loginMessage" class="form-message" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="adminDashboard" hidden>
+      <div class="admin-toolbar card">
+        <div>
+          <p class="eyebrow">Dashboard</p>
+          <h2>Daftar Agenda</h2>
+          <p id="adminSummary">0 agenda tersimpan.</p>
+        </div>
+        <div class="admin-actions">
+          <button id="addEventButton" class="button button-primary" type="button">+ Tambah agenda</button>
+          <button id="exportButton" class="button button-secondary" type="button">Ekspor JSON</button>
+          <label class="button button-ghost file-button" for="importInput">Impor JSON</label>
+          <input id="importInput" type="file" accept="application/json,.json" hidden>
+          <button id="logoutButton" class="button button-ghost" type="button">Keluar</button>
+        </div>
+      </div>
+
+      <section class="admin-filter card">
+        <div class="field search-field">
+          <label for="adminSearch">Cari agenda</label>
+          <input id="adminSearch" type="search" placeholder="Cari judul, lokasi, atau kategori...">
+        </div>
+        <div class="field">
+          <label for="adminStatusFilter">Status</label>
+          <select id="adminStatusFilter">
+            <option value="all">Semua status</option>
+            <option value="published">Terbit</option>
+            <option value="draft">Draf</option>
+          </select>
+        </div>
+      </section>
+
+      <div id="adminNotice" class="state-card card" hidden></div>
+      <div id="adminEventList" class="admin-event-list"></div>
+    </section>
+  </main>
+
+  <dialog id="eventFormDialog" class="event-dialog admin-dialog">
+    <form id="eventForm" class="dialog-shell admin-form">
+      <button id="closeFormButton" class="dialog-close" type="button" aria-label="Tutup formulir">×</button>
+      <p class="eyebrow">Form agenda</p>
+      <h2 id="formTitle">Tambah Agenda</h2>
+      <input id="eventId" name="id" type="hidden">
+
+      <div class="form-grid">
+        <div class="field field-wide">
+          <label for="eventTitle">Judul agenda *</label>
+          <input id="eventTitle" name="title" type="text" maxlength="140" required>
+        </div>
+        <div class="field">
+          <label for="eventCategory">Kategori *</label>
+          <input id="eventCategory" name="category" type="text" maxlength="50" list="categorySuggestions" required placeholder="Rapat, Pelatihan, Kunjungan...">
+          <datalist id="categorySuggestions">
+            <option value="Rapat"></option>
+            <option value="Pelatihan"></option>
+            <option value="Kunjungan"></option>
+            <option value="Sosialisasi"></option>
+            <option value="Program"></option>
+            <option value="Lainnya"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="eventStatus">Status *</label>
+          <select id="eventStatus" name="status" required>
+            <option value="published">Terbit</option>
+            <option value="draft">Draf</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="startDate">Tanggal mulai *</label>
+          <input id="startDate" name="startDate" type="date" required>
+        </div>
+        <div class="field">
+          <label for="endDate">Tanggal selesai</label>
+          <input id="endDate" name="endDate" type="date">
+        </div>
+        <div class="field checkbox-field">
+          <input id="allDay" name="allDay" type="checkbox">
+          <label for="allDay">Agenda sepanjang hari</label>
+        </div>
+        <div></div>
+        <div class="field time-field">
+          <label for="startTime">Waktu mulai</label>
+          <input id="startTime" name="startTime" type="time">
+        </div>
+        <div class="field time-field">
+          <label for="endTime">Waktu selesai</label>
+          <input id="endTime" name="endTime" type="time">
+        </div>
+        <div class="field field-wide">
+          <label for="eventLocation">Lokasi</label>
+          <input id="eventLocation" name="location" type="text" maxlength="180" placeholder="Ruang rapat, kantor, atau tautan pertemuan">
+        </div>
+        <div class="field field-wide">
+          <label for="eventOrganizer">Penyelenggara/PIC</label>
+          <input id="eventOrganizer" name="organizer" type="text" maxlength="120">
+        </div>
+        <div class="field field-wide">
+          <label for="eventLink">Tautan pendukung</label>
+          <input id="eventLink" name="link" type="url" maxlength="500" placeholder="https://...">
+        </div>
+        <div class="field field-wide">
+          <label for="eventDescription">Keterangan</label>
+          <textarea id="eventDescription" name="description" rows="5" maxlength="2000"></textarea>
+        </div>
+      </div>
+
+      <p id="formMessage" class="form-message" role="alert"></p>
+      <div class="dialog-actions">
+        <button id="saveEventButton" class="button button-primary" type="submit">Simpan agenda</button>
+        <button id="cancelFormButton" class="button button-secondary" type="button">Batal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="adminToast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
